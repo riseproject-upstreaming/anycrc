@@ -1,6 +1,7 @@
 name: Build and upload to PyPI
 
 on:
+  pull_request:
   release:
     types:
       - published
@@ -20,6 +21,9 @@ jobs:
 
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_TEST_REQUIRES: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'bitarray' || '' }}
+          CIBW_TEST_COMMAND: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'python {project}/test.py' || '' }}
 
       - uses: actions/upload-artifact@v7
         with:
@@ -44,6 +48,7 @@ jobs:
 
   upload_pypi:
     name: Upload to PyPI
+    if: github.event_name == 'release'
     needs: [build_wheels, build_sdist]
     runs-on: ubuntu-latest
     environment: pypi
